@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Pearl of Great Price: An Interactive Theological Exploration</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Ancient Scroll -->
+    <!-- Application Structure Plan: The application is designed as a single-page dashboard with a fixed sidebar for thematic navigation and a main scrollable content area. This structure was chosen to transform a linear research paper into an explorable, user-friendly experience. Users can immediately see the key theological themes and jump directly to any topic of interest, facilitating non-linear learning and focused study. The flow encourages exploration: users can get a high-level overview from the interactive charts, then dive deep into the textual analysis of a chosen theme. This is superior to a static document as it allows for immediate cross-referencing and thematic connection without losing one's place. -->
+    <!-- Visualization & Content Choices: 
+        1. Overview of Contents (Donut Chart): Report Info -> The five books of The Pearl of Great Price. Goal -> Inform/Organize. Viz -> Donut Chart. Interaction -> Clicking a segment displays a summary of that book's core contribution. Justification -> Provides an immediate, interactive breakdown of the source text, orienting the user. Library -> Chart.js.
+        2. The Eternal Journey (Process Flow): Report Info -> The plan of salvation narrative (pre-mortality, mortality, post-mortality). Goal -> Change/Organize. Viz -> Interactive HTML/CSS process flow diagram. Interaction -> Clicking on a stage reveals a detailed explanation with scriptural references. Justification -> Visualizes a core, linear-yet-cyclical doctrine in a more engaging way than text alone. Library/Method -> HTML/CSS/JS.
+        3. Core Doctrine Interconnectivity (Bubble Chart): Report Info -> Key theological concepts (God, Agency, Covenants, etc.). Goal -> Relationships. Viz -> Bubble Chart. Interaction -> Clicking a bubble displays text explaining its significance and connection to other doctrines. Justification -> Illustrates the complex, non-hierarchical relationships between foundational principles, a key goal of "deep doctrine" study. Library -> Chart.js.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FEFBF6; 
+            color: #402E32;
+        }
+        h1, h2, h3 {
+            font-family: 'Cormorant Garamond', serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .sidebar-link {
+            transition: all 0.2s ease-in-out;
+            border-left: 3px solid transparent;
+        }
+        .sidebar-link.active, .sidebar-link:hover {
+            background-color: #F7EFE5;
+            border-left-color: #A87C7C;
+            transform: translateX(4px);
+            color: #402E32;
+        }
+        .timeline-item {
+            position: relative;
+            padding-bottom: 2rem;
+            padding-left: 2.5rem;
+            border-left: 2px solid #D7C0AE;
+        }
+        .timeline-dot {
+            position: absolute;
+            left: -0.7rem;
+            top: 0;
+            height: 1.25rem;
+            width: 1.25rem;
+            background-color: #FEFBF6;
+            border: 2px solid #A87C7C;
+            border-radius: 9999px;
+            transition: all 0.3s ease;
+        }
+        .timeline-item:hover .timeline-dot {
+            background-color: #A87C7C;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+        <aside id="sidebar" class="w-full md:w-64 lg:w-72 bg-[#FDF6EC] p-4 md:p-6 md:sticky top-0 h-auto md:h-screen shadow-md">
+            <div class="text-center mb-8">
+                <h1 class="text-2xl lg:text-3xl font-bold text-[#402E32]">The Pearl of Great Price</h1>
+                <p class="text-sm text-[#A87C7C] mt-1">A Thematic Exploration</p>
+            </div>
+            <nav id="nav-menu" class="space-y-2">
+                <a href="#introduction" class="sidebar-link block p-3 rounded-r-lg text-[#6D5D6E] font-medium">Introduction</a>
+                <a href="#overview" class="sidebar-link block p-3 rounded-r-lg text-[#6D5D6E] font-medium">Overview of Contents</a>
+                <a href="#god" class="sidebar-link block p-3 rounded-r-lg text-[#6D5D6E] font-medium">The Nature of God</a>
+                <a href="#cosmology" class="sidebar-link block p-3 rounded-r-lg text-[#6D5D6E] font-medium">Creation & Cosmology</a>
+                <a href="#journey" class="sidebar-link block p-3 rounded-r-lg text-[#6D5D6E] font-medium">The Eternal Journey</a>
+                <a href="#doctrines" class="sidebar-link block p-3 rounded-r-lg text-[#6D5D6E] font-medium">Core Doctrine Interconnectivity</a>
+                <a href="#symbolism" class="sidebar-link block p-3 rounded-r-lg text-[#6D5D6E] font-medium">Symbolism & Hermeneutics</a>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-6 md:p-10 lg:p-12 overflow-y-auto">
+            <section id="introduction" class="mb-16 scroll-mt-20">
+                <h2 class="text-4xl font-bold text-[#402E32] border-b-2 border-[#D7C0AE] pb-2 mb-4">Introduction: A Pearl of Infinite Worth</h2>
+                <p class="text-lg text-stone-700 leading-relaxed mb-4">
+                    The Pearl of Great Price stands as a unique volume of scripture, a collection of sacred texts that radically re-frames and deepens the Latter-day Saint understanding of God, humanity, and the cosmos. It is not merely a historical record but a revelatory key, unlocking profound theological concepts often veiled in biblical narrative. This interactive exploration moves beyond a linear reading to examine the text thematically. Here, you can navigate through its core doctrines, from the breathtaking disclosures on the nature of God to the grand, sweeping narrative of human existence from pre-mortality to exaltation. Our purpose is to engage with the text not as a set of disconnected fragments, but as a cohesive, interconnected tapestry of eternal truth, rich with symbolic meaning and metaphysical depth.
+                </p>
+            </section>
+            
+            <section id="overview" class="mb-16 scroll-mt-20">
+                <h2 class="text-4xl font-bold text-[#402E32] border-b-2 border-[#D7C0AE] pb-2 mb-4">Overview of Contents</h2>
+                <p class="text-lg text-stone-700 leading-relaxed mb-6">
+                    The Pearl of Great Price is a compilation of five distinct texts. While each has its own origin and focus, they collectively form a powerful witness of foundational doctrines. The chart below provides a high-level summary of these works. Click on any segment to understand its primary contribution to the whole, revealing how each part enriches the collection's overarching theological narrative.
+                </p>
+                <div class="bg-[#FDF6EC] p-6 rounded-xl shadow-lg">
+                    <div class="chart-container">
+                        <canvas id="contentsChart"></canvas>
+                    </div>
+                    <div id="chart-info" class="mt-6 p-4 bg-white rounded-lg min-h-[100px] text-center flex items-center justify-center">
+                        <p class="text-stone-600">Click a segment on the chart to see details.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="god" class="mb-16 scroll-mt-20">
+                <h2 class="text-4xl font-bold text-[#402E32] border-b-2 border-[#D7C0AE] pb-2 mb-4">The Nature of God</h2>
+                <p class="text-lg text-stone-700 leading-relaxed mb-4">
+                    Perhaps the most profound contribution of the Pearl of Great Price is its radical clarification of the nature of God. Moving beyond abstract creeds, these texts present a God who is both intimately personal and cosmically grand. He is a being of body, parts, and passions, who weeps for His children (Moses 7:28-29) and whose work and glory is to bring about their immortality and eternal life (Moses 1:39). As scholar Hugh Nibley noted, the God of the Book of Abraham is not a static, philosophical Absolute, but a master organizer, bringing order from chaos and inviting others to participate in the creative process. This section explores the revealed attributes of a tangible, relational, and glorious God who presides over an eternal, dynamic universe.
+                </p>
+            </section>
+
+            <section id="cosmology" class="mb-16 scroll-mt-20">
+                <h2 class="text-4xl font-bold text-[#402E32] border-b-2 border-[#D7C0AE] pb-2 mb-4">Creation & Cosmology</h2>
+                <p class="text-lg text-stone-700 leading-relaxed mb-4">
+                    The books of Moses and Abraham offer a view of creation that transcends the traditional ex nihilo (out of nothing) doctrine. Instead, they present a cosmos teeming with unorganized matter, or "chaotic materials," which God, through His intelligence and power, organizes into worlds without number (Moses 1:33). The creation is not a singular event but an ongoing process. Abraham's vision reveals a universe governed by hierarchical principles, with celestial bodies like Kolob existing in proximity to God's throne (Abraham 3). This cosmology suggests a universe that is not only physical but fundamentally moral and spiritual, where eternal laws govern both matter and intelligence, and where creation's ultimate purpose is to provide a place for spirits to progress.
+                </p>
+            </section>
+
+            <section id="journey" class="mb-16 scroll-mt-20">
+                <h2 class="text-4xl font-bold text-[#402E32] border-b-2 border-[#D7C0AE] pb-2 mb-4">The Eternal Journey</h2>
+                <p class="text-lg text-stone-700 leading-relaxed mb-6">
+                    The Pearl of Great Price lays out the grand narrative of human existence, often called the Plan of Salvation. This is not just a theological framework but the ultimate hero's journey, stretching from a pre-mortal council to a post-mortal destiny. The interactive timeline below outlines the key phases of this journey as described in these sacred texts. Click on each stage to explore its purpose and significance within the eternal plan, seeing how our mortal life is a pivotal, but not exclusive, part of a much larger story.
+                </p>
+                 <div class="bg-[#FDF6EC] p-6 rounded-xl shadow-lg">
+                    <div id="timeline-container">
+                    </div>
+                    <div id="timeline-info" class="mt-6 p-4 bg-white rounded-lg min-h-[120px]">
+                        <h3 class="text-xl font-bold text-[#402E32] mb-2" id="timeline-info-title">Select a Stage</h3>
+                        <p class="text-stone-600" id="timeline-info-text">Click on a stage in the journey above to learn more about its doctrinal significance.</p>
+                        <p class="text-sm text-stone-500 mt-2" id="timeline-info-refs"></p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="doctrines" class="mb-16 scroll-mt-20">
+                <h2 class="text-4xl font-bold text-[#402E32] border-b-2 border-[#D7C0AE] pb-2 mb-4">Core Doctrine Interconnectivity</h2>
+                 <p class="text-lg text-stone-700 leading-relaxed mb-6">
+                    The theology presented in the Pearl of Great Price is not a list of disconnected propositions but a web of interconnected truths. Doctrines like agency, priesthood, covenants, and the Atonement are not isolated; they are deeply intertwined, each giving meaning to the others. The visualization below represents some of these core doctrines as nodes in a network. Click on a bubble to read a brief explanation of how that principle is uniquely illuminated within the Pearl of Great Price and how it relates to the broader theological structure.
+                </p>
+                 <div class="bg-[#FDF6EC] p-6 rounded-xl shadow-lg">
+                    <div class="chart-container" style="max-width: 700px; height: 450px;">
+                        <canvas id="doctrinesChart"></canvas>
+                    </div>
+                    <div id="doctrine-info" class="mt-6 p-4 bg-white rounded-lg min-h-[100px] text-center flex items-center justify-center">
+                        <p class="text-stone-600">Click a doctrine to see its description.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="symbolism" class="mb-16 scroll-mt-20">
+                <h2 class="text-4xl font-bold text-[#402E32] border-b-2 border-[#D7C0AE] pb-2 mb-4">Symbolism & Hermeneutics</h2>
+                <p class="text-lg text-stone-700 leading-relaxed mb-4">
+                    To read the Pearl of Great Price is to engage in an act of interpretation, or hermeneutics. The text is rich with symbols, types, and shadows that point to deeper realities. The Garden of Eden, as Truman G. Madsen might argue, is not just a place but a symbolic representation of the mortal probation. The facsimiles in the Book of Abraham, according to scholars like John Gee, are not mere illustrations but complex symbolic documents requiring careful, faith-informed interpretation. This allegorical lens is crucial. It teaches that revelation is often layered, inviting the seeker to look past the literal and discern the eternal patterns encoded within the narrative—patterns of sacrifice, covenant, descent, and ascension that mirror our own spiritual journey.
+                </p>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            const chartInfo = document.getElementById('chart-info');
+            const contentsData = {
+                labels: ['Book of Moses', 'Book of Abraham', 'Joseph Smith—Matthew', 'Joseph Smith—History', 'Articles of Faith'],
+                datasets: [{
+                    label: 'Books in the Pearl of Great Price',
+                    data: [20, 20, 20, 20, 20],
+                    backgroundColor: [
+                        '#A87C7C',
+                        '#6D5D6E',
+                        '#B58863',
+                        '#D7C0AE',
+                        '#4F4A45',
+                    ],
+                    borderColor: '#FEFBF6',
+                    borderWidth: 3,
+                    hoverOffset: 10
+                }]
+            };
+
+            const contentsDescriptions = [
+                '<strong>Book of Moses:</strong> A prophetic restoration of the writings of Moses, revealing profound details on the Creation, the Fall of Adam and Eve, the ministry of Enoch, and the compassionate, personal nature of God.',
+                '<strong>Book of Abraham:</strong> An inspired translation of ancient Egyptian papyri, detailing Abraham\'s search for truth, the pre-mortal Council in Heaven, and a unique cosmology centered on eternal laws and intelligences.',
+                '<strong>Joseph Smith—Matthew:</strong> An inspired revision of Matthew 24, clarifying Jesus Christ\'s prophecies regarding the destruction of Jerusalem and the signs of His Second Coming.',
+                '<strong>Joseph Smith—History:</strong> Joseph Smith\'s own testimony of the First Vision and the foundational events of the Restoration of the Church of Jesus Christ, including the coming forth of the Book of Mormon.',
+                '<strong>Articles of Faith:</strong> A concise summary of 13 fundamental doctrines of The Church of Jesus Christ of Latter-day Saints, originally written in a letter by Joseph Smith.'
+            ];
+
+            const ctxContents = document.getElementById('contentsChart').getContext('2d');
+            const contentsChart = new Chart(ctxContents, {
+                type: 'doughnut',
+                data: contentsData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '50%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#402E32',
+                                font: {
+                                    family: "'Inter', sans-serif",
+                                    size: 14
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label;
+                                }
+                            }
+                        }
+                    },
+                    onClick: (event, elements) => {
+                        if (elements.length > 0) {
+                            const index = elements[0].index;
+                            chartInfo.innerHTML = contentsDescriptions[index];
+                        }
+                    }
+                }
+            });
+
+            const timelineData = [
+                { id: 'pre-mortal', title: 'Pre-Mortal Existence', text: 'We lived as spirit children of God. In a Grand Council, God\'s plan for our progression was presented. Lucifer rebelled, while we chose to follow God\'s plan, centered on the Atonement of Jesus Christ, allowing us to gain a body and experience.', refs: 'Abraham 3:22–28' },
+                { id: 'creation', title: 'The Creation & Fall', text: 'The earth was organized as a place for us to be tested. Adam and Eve were placed in the Garden of Eden and, by partaking of the forbidden fruit, initiated the Fall, which brought about mortal life, physical death, and spiritual separation from God, making a Savior necessary.', refs: 'Moses 3-4' },
+                { id: 'mortal-life', title: 'Mortal Life', text: 'Our time on earth is a probationary state, a "time to prepare to meet God." Here we experience joy and sorrow, learn to walk by faith, make and keep sacred covenants through priesthood ordinances, and strive to become like our Heavenly Father.', refs: 'Abraham 3:25' },
+                { id: 'spirit-world', title: 'The Spirit World', text: 'After death, our spirits go to the spirit world, a place of learning and waiting. It is divided into paradise for the righteous and spirit prison for those who were disobedient or died without a knowledge of the truth. The gospel is preached to all.', refs: 'Articles of Faith 1:4 (concept)' },
+                { id: 'resurrection', title: 'Resurrection & Judgment', text: 'Through the Atonement of Jesus Christ, all people will be resurrected, uniting their spirit and perfected physical body, never to be separated again. We will then be brought before God to be judged according to our works and desires.', refs: 'Moses 7:62' },
+                { id: 'kingdoms', title: 'Kingdoms of Glory', text: 'After the Final Judgment, we will inherit a kingdom of glory corresponding to the law we obeyed. The ultimate goal is to receive eternal life, or exaltation, in the Celestial Kingdom, where we can dwell with God and become like Him.', refs: 'Moses 1:39' },
+            ];
+
+            const timelineContainer = document.getElementById('timeline-container');
+            const timelineInfoTitle = document.getElementById('timeline-info-title');
+            const timelineInfoText = document.getElementById('timeline-info-text');
+            const timelineInfoRefs = document.getElementById('timeline-info-refs');
+
+            timelineData.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'timeline-item cursor-pointer';
+                div.dataset.id = item.id;
+                div.innerHTML = `
+                    <div class="timeline-dot"></div>
+                    <h4 class="font-bold text-lg text-[#6D5D6E]">${item.title}</h4>
+                `;
+                div.addEventListener('click', () => {
+                    timelineInfoTitle.textContent = item.title;
+                    timelineInfoText.textContent = item.text;
+                    timelineInfoRefs.textContent = `Key Reference: ${item.refs}`;
+                });
+                timelineContainer.appendChild(div);
+            });
+
+            const doctrinesData = {
+                datasets: [
+                    { label: 'God\'s Nature', data: [{ x: 2, y: 7, r: 25 }], backgroundColor: '#A87C7C' },
+                    { label: 'Agency', data: [{ x: 6, y: 8, r: 20 }], backgroundColor: '#6D5D6E' },
+                    { label: 'Priesthood', data: [{ x: 8, y: 4, r: 18 }], backgroundColor: '#B58863' },
+                    { label: 'Covenants', data: [{ x: 4, y: 3, r: 22 }], backgroundColor: '#D7C0AE' },
+                    { label: 'Atonement of Christ', data: [{ x: 5, y: 5.5, r: 30 }], backgroundColor: '#4F4A45' },
+                    { label: 'Foreordination', data: [{ x: 2.5, y: 4.5, r: 15 }], backgroundColor: '#A87C7C' },
+                    { label: 'Exaltation', data: [{ x: 7, y: 2, r: 20 }], backgroundColor: '#6D5D6E' },
+                ]
+            };
+            
+            const doctrineDescriptions = {
+                'God\'s Nature': 'Reveals a personal, corporeal, weeping God whose central purpose is our exaltation (Moses 1:39, Moses 7:28). This shifts the paradigm from a distant, abstract deity to an involved, loving Father.',
+                'Agency': 'The "war in heaven" narrative (Moses 4, Abraham 3) establishes moral agency as an eternal principle, the central conflict of pre-mortality, and the non-negotiable foundation of the Plan of Salvation.',
+                'Priesthood': 'Presented not just as authority but as an eternal power connected to creation and divine order. Abraham sought for it as a means to administer righteousness and connect with God (Abraham 1:2).',
+                'Covenants': 'The Abrahamic covenant is detailed as a multi-generational promise of posterity, land, and priesthood, with the ultimate purpose of blessing all nations of the earth with the blessings of the Gospel.',
+                'Atonement of Christ': 'The Atonement is cast as the central, enabling power of the entire plan, decided upon in the pre-mortal council (Moses 4:2) and making possible redemption from the Fall and individual progression.',
+                'Foreordination': 'The concept that noble and great spirits, including prophets like Abraham, were chosen before birth for specific missions on earth is clearly articulated (Abraham 3:22-23).',
+                'Exaltation': 'The ultimate purpose of life is defined as "eternal life," the potential to become like God, inheriting all that He has. This doctrine is the capstone of the entire theological framework presented.'
+            };
+
+            const doctrineInfo = document.getElementById('doctrine-info');
+            const ctxDoctrines = document.getElementById('doctrinesChart').getContext('2d');
+            const doctrinesChart = new Chart(ctxDoctrines, {
+                type: 'bubble',
+                data: doctrinesData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { display: false, min: 0, max: 10 },
+                        y: { display: false, min: 0, max: 10 }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                             callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label;
+                                }
+                            }
+                        }
+                    },
+                    onClick: (event, elements) => {
+                         if (elements.length > 0) {
+                            const datasetIndex = elements[0].datasetIndex;
+                            const label = doctrinesData.datasets[datasetIndex].label;
+                            doctrineInfo.innerHTML = `<strong>${label}:</strong> ${doctrineDescriptions[label]}`;
+                        }
+                    }
+                }
+            });
+
+
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('#nav-menu a');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.3
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href').substring(1) === entry.target.id) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+        });
+    </script>
+
+</body>
+</html>
